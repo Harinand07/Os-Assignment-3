@@ -1,0 +1,108 @@
+# Python Code
+from collections import deque # FIFO Algorithm 
+def fifo(pages, frames):     memory = [] 
+    queue = deque() 
+    faults = 0 
+    for page in pages:         if page not in memory:             faults += 1 
+            if len(memory) < frames:                 memory.append(page) 
+                queue.append(page) 
+            else: 
+                oldest = queue.popleft() 
+                memory.remove(oldest) 
+                memory.append(page) 
+                queue.append(page)     return faults # LRU Algorithm 
+def lru(pages, frames):     memory = [] 
+    recent = [] 
+    faults = 0 
+    for page in pages:         if page not in memory:             faults += 1 
+            if len(memory) < frames:                 memory.append(page) 
+            else: 
+                lru_page = recent.pop(0) 
+                memory.remove(lru_page) 
+                memory.append(page) 
+        else: 
+            recent.remove(page)         recent.append(page) 
+    return faults # Optimal Algorithm 
+def optimal(pages, frames): 
+    memory = [] 
+    faults = 0 
+    for i in range(len(pages)):         page = pages[i] 
+        if page not in memory:             faults += 1 
+            if len(memory) < frames:                 memory.append(page) 
+            else: 
+                future = pages[i+1:] 
+                index_map = {} 
+                for m in memory: 
+                    if m in future: 
+                        index_map[m] = future.index(m) 
+                    else: 
+                        index_map[m] = float('inf') 
+                page_to_replace = max(index_map, key=index_map.get) 
+                memory.remove(page_to_replace) 
+                memory.append(page) 
+    return faults 
+# MRU Algorithm 
+def mru(pages, frames): 
+    memory = [] 
+    recent = [] 
+    faults = 0 
+    for page in pages:         if page not in memory: 
+            faults += 1 
+            if len(memory) < frames: 
+                memory.append(page) 
+            else: 
+                mru_page = recent.pop()  # most recent 
+                memory.remove(mru_page) 
+                memory.append(page) 
+        else: 
+            recent.remove(page) 
+        recent.append(page) 
+    return faults 
+# Second Chance (Clock Algorithm) 
+def second_chance(pages, frames):     memory = [None] * frames 
+    ref_bit = [0] * frames 
+    pointer = 0 
+    faults = 0 
+    for page in pages:         if page in memory:             index = memory.index(page) 
+            ref_bit[index] = 1 
+        else: 
+            faults += 1 
+            while True:                 if ref_bit[pointer] == 0:                     memory[pointer] = page 
+                    ref_bit[pointer] = 1 
+                    pointer = (pointer + 1) % frames 
+                    break 
+                else: 
+                    ref_bit[pointer] = 0 
+                    pointer = (pointer + 1) % frames 
+    return faults 
+# Main Program 
+def main(): 
+    print("Page Replacement Algorithms Simulation\n")     frames = int(input("Enter number of frames: ")) 
+    pages = list(map(int, input("Enter page reference string (space-separated): ").split())) 
+    print("\nReference String:", pages) 
+    fifo_faults = fifo(pages, frames) 
+    lru_faults = lru(pages, frames) 
+    opt_faults = optimal(pages, frames) 
+    mru_faults = mru(pages, frames) 
+    sc_faults = second_chance(pages, frames) 
+    print("\n--- Page Fault Results ---") 
+    print(f"FIFO: {fifo_faults}") 
+    print(f"LRU: {lru_faults}") 
+    print(f"Optimal: {opt_faults}") 
+    print(f"MRU: {mru_faults}") 
+    print(f"Second Chance: {sc_faults}") 
+    results = { 
+        "FIFO": fifo_faults, 
+        "LRU": lru_faults, 
+        "Optimal": opt_faults, 
+        "MRU": mru_faults, 
+        "Second Chance": sc_faults 
+    } 
+    best = min(results, key=results.get) 
+    worst = max(results, key=results.get) 
+    print("\n--- Analysis ---") 
+    print(f"Best Algorithm: {best} (Least Page Faults = {results[best]})") 
+    print(f"Worst Algorithm: {worst} (Most Page Faults = {results[worst]})") 
+if __name__ == "__main__": 
+    main() 
+    
